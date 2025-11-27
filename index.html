@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Typing Game</title>
+<style>
+  body {
+    background: #111;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+  canvas {
+    background: #000;
+    display: block;
+    margin: 20px auto;
+    border: 2px solid #444;
+  }
+  #score {
+    font-size: 20px;
+    margin-top: 10px;
+  }
+  #info { font-size: 14px; color: #ccc; }
+</style>
+</head>
+<body>
+<h2>Typing Game - Falling Letters</h2>
+<canvas id="gameCanvas" width="500" height="600"></canvas>
+<div id="score">Score: 0 | Mistakes: 0</div>
+<div id="info">Type the falling letters. Typing a key that is <strong>not</strong> one of the current falling letters counts as a mistake.</div>
+
+<script>
+const letters = ["a","s","d","f","j","k","l",";","u","m","r","v","y","h","n","t","g","b"];
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+let falling = [];
+let score = 0;
+let mistakes = 0;
+
+function randomLetter() {
+  return letters[Math.floor(Math.random() * letters.length)];
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// start with a shuffled letters order for variety (not strictly necessary)
+shuffleArray(letters);
+
+function spawnLetter() {
+  falling.push({
+    x: Math.random() * (canvas.width - 40) + 20,
+    y: -20,
+    speed: 2 + Math.random() * 2,
+    char: randomLetter(),
+  });
+}
+
+function drawLetters() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = "32px Arial";
+  ctx.fillStyle = "white";
+
+  falling.forEach(l => {
+    ctx.fillText(l.char, l.x, l.y);
+    l.y += l.speed;
+  });
+
+  // Check if letter reaches the bottom
+  for (let i = falling.length - 1; i >= 0; i--) {
+    if (falling[i].y > canvas.height) {
+      mistakes++;
+      falling.splice(i, 1);
+      updateScore();
+    }
+  }
+}
+
+function updateScore() {
+  document.getElementById("score").innerText = `Score: ${score} | Mistakes: ${mistakes}`;
+}
+
+// Handle key press
+window.addEventListener("keydown", (e) => {
+  // Ignore modifier keys
+  if (e.key.length !== 1) return;
+
+  const key = e.key.toLowerCase();
+
+  // Find the first falling letter that matches the pressed key
+  const idx = falling.findIndex(item => item.char === key);
+  if (idx !== -1) {
+    // Correct: remove letter and increase score
+    falling.splice(idx, 1);
+    score++;
+    updateScore();
+  } else {
+    // Incorrect: pressed key is not among current falling letters
+    mistakes++;
+    updateScore();
+  }
+});
+
+// spawn and draw
+const spawnInterval = setInterval(spawnLetter, 1200);
+const drawInterval = setInterval(drawLetters, 30);
+
+</script>
+</body>
+</html>
